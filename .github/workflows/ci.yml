@@ -8,6 +8,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lint and unit tests
+            run: ruff check . && pytest -q
+          - name: fuzz seeds not used by the tests or the saved report
+            run: python -m harness.fuzz --queries 1500 --transactions 8 --start 900000
+          - name: benchmark script still runs
+            run: python -m benchmarks.bench_tpch --scale 0.01
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,12 +27,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt && pip install --no-deps -e .
-      - run: ruff check .
-      - run: pytest -q
-      - name: Fuzz seeds not used by the tests or the saved report
-        run: python -m harness.fuzz --queries 1500 --transactions 8 --start 900000
-      - name: Benchmark scripts still run
-        run: python -m benchmarks.bench_tpch --scale 0.01
+      - run: ${{ matrix.run }}
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 10

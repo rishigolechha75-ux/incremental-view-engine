@@ -139,6 +139,10 @@ db.read("by_city")
 The demo shows the airline network on a map. Clicking an airport closes it and four views update;
 "Recompute and compare" evaluates them from scratch and checks that they agree.
 
+![Closing Anchorage cuts off 80 other airports](docs/demo_light.jpg)
+
+The page follows the system theme; see the [dark version](docs/demo_dark.jpg).
+
 ```bash
 uvicorn ivm.server:app --port 8321     # then open http://localhost:8321
 ```

@@ -12,7 +12,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #15201d; --ink: #e9e3d3; --muted: #98a59c; --line: #33433d; --panel: #1b2925;
-    --on: #58c39a; --off: #4c5b54; --closed: #ff7a61; --hub: #ffc04d; --lost: #ff7a61;
+    --on: #58c39a; --off: #8a8578; --closed: #ff7a61; --hub: #ffc04d; --lost: #ff7a61;
   }
 }
 * { box-sizing: border-box; }
@@ -164,7 +164,7 @@ async function toggle(code) {
   const verb = closed.has(code) ? "Closed" : "Reopened", place = byCode[code]?.city ?? code;
   const also = lost.filter(c => c !== code);
   const note = closed.has(code)
-    ? (also.length ? `, cutting off ${also.length} more: ${also.slice(0, 12).join(", ")}${also.length > 12 ? "..." : ""}` : ", nothing else cut off")
+    ? (also.length ? `, cutting off ${also.length} more: ${also.slice(0, 12).join(", ")}${also.length > 12 ? " and others" : ""}` : ", nothing else cut off")
     : `, ${d.length} airports reachable again`;
   log(`${verb} ${code} (${place})${note}. All four views updated in ${s.maintain_ms.toFixed(2)} ms.`);
 }
