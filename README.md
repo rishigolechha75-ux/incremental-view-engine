@@ -152,7 +152,7 @@ Or `docker build -t ivm . && docker run -p 8321:8321 ivm`.
 ## Tests and benchmarks
 
 ```bash
-pytest                                                      # 62 tests
+pytest                                                      # 63 tests
 python -m harness.fuzz --queries 12000 --transactions 10 --start 100000
 python -m harness.mutants --limit 1500                      # planted bugs
 python -m benchmarks.bench_tpch --scale 0.1                 # about 30 s; try --scale 1 for full size

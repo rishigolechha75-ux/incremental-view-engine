@@ -37,6 +37,9 @@ jobs:
       - name: The container serves the demo
         run: |
           docker run -d --name demo -p 8321:8321 incremental-view-engine
-          for i in $(seq 30); do curl -sf localhost:8321/api/network -o /dev/null && break; sleep 1; done
+          for i in $(seq 120); do curl -sf localhost:8321/api/network -o /dev/null && break; sleep 1; done
           curl -sf -X POST localhost:8321/api/airports/DEL/toggle | head -c 300
           curl -sf -X POST localhost:8321/api/recompute | grep '"agree":true'
+      - name: Container log
+        if: failure()
+        run: docker ps -a && docker logs demo

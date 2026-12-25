@@ -1,10 +1,12 @@
 """The command line and the demo server."""
 
+import io
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from ivm import flights
 from ivm.cli import main
 from ivm.server import Network, create_app
 
@@ -57,3 +59,20 @@ def test_cli_reports_errors(tmp_path, capsys):
     bad.write_text("SELECT x FROM nowhere;")
     assert main([str(bad)]) == 1
     assert "unknown table nowhere" in capsys.readouterr().err
+
+
+def test_download_retries_then_gives_up(monkeypatch):
+    calls = []
+
+    def flaky(url, timeout):
+        calls.append(url)
+        if len(calls) < 3:
+            raise OSError("network down")
+        return io.BytesIO(b"data")
+
+    monkeypatch.setattr(flights.time, "sleep", lambda _: None)
+    monkeypatch.setattr(flights.urllib.request, "urlopen", flaky)
+    assert flights._download("u") == b"data" and len(calls) == 3
+    calls.clear()
+    with pytest.raises(OSError):
+        flights._download("u", attempts=2)

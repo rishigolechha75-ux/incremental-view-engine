@@ -7,6 +7,7 @@ The files are cached in data/ and never committed.
 from __future__ import annotations
 
 import csv
+import time
 import urllib.request
 from pathlib import Path
 
@@ -22,12 +23,24 @@ CREATE TABLE route (airline VARCHAR NOT NULL, src VARCHAR NOT NULL, dst VARCHAR 
 """
 
 
+def _download(url: str, attempts: int = 4) -> bytes:
+    """Fetch a file, retrying with growing pauses when the network fails."""
+    for n in range(attempts):
+        try:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                return r.read()
+        except OSError:  # includes URLError, HTTP errors and timeouts
+            if n == attempts - 1:
+                raise
+            time.sleep(2**n)
+    raise AssertionError("unreachable")
+
+
 def _read(name: str) -> list[list[str]]:
     path = CACHE / f"{name}.dat"
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(URL.format(name), timeout=60) as r:
-            path.write_bytes(r.read())
+        path.write_bytes(_download(URL.format(name)))
     with path.open(encoding="utf-8", newline="") as f:
         return list(csv.reader(f))
 
