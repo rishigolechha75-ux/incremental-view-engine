@@ -9,6 +9,7 @@ from harness.oracle import same_rows
 
 @pytest.mark.parametrize("block", range(8))
 def test_random_queries(block):
+    """Seeds here are disjoint from the ones used for the saved fuzz report."""
     for seed in range(50_000 + block * 40, 50_040 + block * 40):
         status, detail, _ = run_seed(seed, transactions=6)
         assert status == "ok", detail
@@ -28,10 +29,12 @@ def test_all_tpch_queries_stay_correct_under_refresh(warehouse):
         delta = work.batch(size)
         db.apply(delta)
         tpch.apply_to_duckdb(con, delta)
-        wrong = [
-            n for n, sql in queries.items()
-            if not same_rows(db.read(f"q{n}"), con.execute(sql).fetchall())
-        ]  # fmt: skip
+        wrong = []
+        for n, sql in queries.items():
+            width = len(db.views[f"q{n}"].query.names)
+            expected = con.execute(tpch.reference(sql, width)).fetchall()
+            if not same_rows(db.read(f"q{n}"), expected):
+                wrong.append(n)
         assert wrong == []
 
 

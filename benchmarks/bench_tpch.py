@@ -68,7 +68,9 @@ def main() -> None:
         con.execute("RESET threads")
         runs = [timed(lambda s=sql: con.execute(s).fetchall()) for _ in range(6)][1:]
         r["duckdb_all_threads_ms"] = median_ms(runs)
-        r["correct_after_updates"] = same_rows(r.pop("view"), con.execute(sql).fetchall())
+        r["correct_after_updates"] = same_rows(
+            r.pop("view"), con.execute(tpch.reference(sql, len(con.description))).fetchall()
+        )
         db.drop_view(f"q{n}")
         m = r["maintain_ms"]
         r["speedup_vs_duckdb_1_thread"] = {b: round(r["duckdb_1_thread_ms"] / m[b], 2) for b in m}

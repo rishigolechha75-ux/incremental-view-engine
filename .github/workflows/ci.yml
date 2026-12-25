@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt && pip install --no-deps -e .
+      - run: ruff check .
+      - run: pytest -q
+      - name: Fuzz seeds not used by the tests or the saved report
+        run: python -m harness.fuzz --queries 1500 --transactions 8 --start 900000
+      - name: Benchmark scripts still run
+        run: python -m benchmarks.bench_tpch --scale 0.01
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t incremental-view-engine .
+      - name: The container serves the demo
+        run: |
+          docker run -d --name demo -p 8321:8321 incremental-view-engine
+          for i in $(seq 30); do curl -sf localhost:8321/api/network -o /dev/null && break; sleep 1; done
+          curl -sf -X POST localhost:8321/api/airports/DEL/toggle | head -c 300
+          curl -sf -X POST localhost:8321/api/recompute | grep '"agree":true'

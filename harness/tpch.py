@@ -29,13 +29,26 @@ def queries(con) -> dict[int, str]:
     return {n: q.strip().rstrip(";") for n, q in rows}
 
 
+def reference(sql: str, width: int) -> str:
+    """The query with every output column added to ORDER BY ... LIMIT.
+
+    Several TPC-H queries leave ties at the LIMIT boundary open, so two correct
+    engines may return different rows. This engine breaks ties by the output
+    columns in order; asking DuckDB to do the same makes the answers comparable.
+    """
+    head, limit, count = sql.rpartition("LIMIT")
+    if not limit:
+        return sql
+    return f"{head.rstrip()}, {', '.join(str(i + 1) for i in range(width))} LIMIT{count}"
+
+
 def _type(name: str) -> ty.Type:
     if name.startswith("DECIMAL"):
         return ty.dec(int(name.rstrip(")").split(",")[1]))
     return {"BIGINT": ty.INT, "INTEGER": ty.INT, "VARCHAR": ty.STR, "DATE": ty.DATE}[name]
 
 
-def load(con, skip: dict[str, set] | None = None) -> Database:
+def load(con) -> Database:
     """Copy the generated tables into a new engine database.
 
     Values are fetched pre-scaled, which is much faster than going through
@@ -67,9 +80,9 @@ class Workload:
 
     Following the TPC-H refresh functions, a batch deletes existing orders with
     their line items and inserts the same number of new ones. New orders are
-    copies of existing orders under fresh keys, with a different customer and
-    date shift, so every distribution stays realistic. The table size is
-    constant, so a long run does not change what is measured.
+    copies of randomly chosen *original* orders under a fresh key and a random
+    customer. (Copying current orders instead would let a few orders take over
+    during a long run.) The table size stays constant.
     """
 
     def __init__(self, con, seed: int = 0):
@@ -78,6 +91,7 @@ class Workload:
         self.lines: dict[int, list[tuple]] = {}
         for r in fetch(con, "lineitem"):
             self.lines.setdefault(r[0], []).append(r)
+        self.templates = [(o, self.lines.get(k, [])) for k, o in self.orders.items()]
         self.keys = list(self.orders)
         self.next_key = max(self.keys) + 1
         self.customers = [r[0] for r in con.execute("SELECT c_custkey FROM customer").fetchall()]
@@ -90,10 +104,10 @@ class Workload:
         out: dict[str, dict] = {"orders": {}, "lineitem": {}}
         for _ in range(orders):
             old = self.keys[self.position]
-            template = self.orders[self.rng.choice(self.keys)]
+            template, template_lines = self.rng.choice(self.templates)
             key, self.next_key = self.next_key, self.next_key + 1
             new = (key, self.rng.choice(self.customers), *template[2:])
-            lines = [(key, *line[1:]) for line in self.lines.get(template[0], [])]
+            lines = [(key, *line[1:]) for line in template_lines]
             out["orders"][self.orders.pop(old)] = -1
             for line in self.lines.pop(old, []):
                 out["lineitem"][line] = -1
