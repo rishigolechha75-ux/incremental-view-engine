@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight network, maintained incrementally</title>
+<style>
+:root {
+  --paper: #f4efe4; --ink: #22302c; --muted: #6a736b; --line: #cfc6b2; --panel: #fbf8f0;
+  --on: #1f7a5c; --off: #b8ab92; --closed: #c2412d; --hub: #d98a00; --lost: #c2412d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15201d; --ink: #e9e3d3; --muted: #98a59c; --line: #33433d; --panel: #1b2925;
+    --on: #58c39a; --off: #4c5b54; --closed: #ff7a61; --hub: #ffc04d; --lost: #ff7a61;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: end;
+  padding: 18px 24px 14px; border-bottom: 2px solid var(--ink); }
+h1 { font: 600 24px/1.15 Georgia, "Iowan Old Style", serif; margin: 0; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.figures { margin-left: auto; display: flex; gap: 28px; }
+.figures div { font-size: 12px; color: var(--muted); }
+.figures b { display: block; font: 600 22px/1.1 Georgia, serif; color: var(--ink);
+  font-variant-numeric: tabular-nums; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
+#map { position: relative; border-right: 1px solid var(--line); min-width: 0; }
+canvas { display: block; width: 100%; cursor: crosshair; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 24px;
+  border-top: 1px solid var(--line); }
+input, button { font: inherit; color: inherit; background: var(--panel);
+  border: 1px solid var(--ink); border-radius: 2px; padding: 6px 10px; }
+input { width: 10ch; text-transform: uppercase; }
+button { cursor: pointer; }
+button:hover { background: var(--ink); color: var(--paper); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--hub); outline-offset: 1px; }
+.key { margin-left: auto; display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 13px; }
+.key i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
+aside section { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+h2 { font: 600 15px/1.2 Georgia, serif; margin: 0 0 6px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td { padding: 2px 0; border-bottom: 1px dotted var(--line); }
+td:last-child { text-align: right; }
+#tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper);
+  padding: 3px 8px; font-size: 13px; display: none; white-space: nowrap; }
+#log { padding: 12px 24px 20px; color: var(--muted); min-height: 5.5em; }
+#log p { margin: 0 0 3px; } #log p:first-child { color: var(--ink); }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; } #map { border-right: 0; } .figures { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Close an airport</h1>
+    <p>Click any airport to close or reopen it. A recursive SQL view tracks which airports can
+      still be reached from the hub, and only the affected rows are recomputed.</p>
+  </div>
+  <div class="figures">
+    <div><b id="reach">-</b>reachable airports</div>
+    <div><b id="routes">-</b>routes in service</div>
+    <div><b id="ms">-</b>last update, ms</div>
+  </div>
+</header>
+<main>
+  <div id="map">
+    <canvas id="c"></canvas><div id="tip"></div>
+    <form class="bar" id="form">
+      <label>Airport <input id="code" maxlength="3" autocomplete="off" placeholder="DEL"></label>
+      <button type="submit">Close or reopen</button>
+      <button type="button" id="sethub">Make hub</button>
+      <button type="button" id="check">Recompute and compare</button>
+      <span class="key"><span><i style="background:var(--on)"></i>reachable</span>
+        <span><i style="background:var(--off)"></i>not reachable</span>
+        <span><i style="background:var(--closed)"></i>closed</span>
+        <span><i style="background:var(--hub)"></i>hub</span></span>
+    </form>
+    <div id="log" aria-live="polite"></div>
+  </div>
+  <aside>
+    <section><h2>Unreachable airports by country</h2><table id="stranded"></table></section>
+    <section><h2>Most destinations</h2><table id="busiest"></table></section>
+    <section><h2>Largest airlines by routes</h2><table id="airlines"></table></section>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $("c"), ctx = canvas.getContext("2d");
+let airports = [], byCode = {}, reachable = new Set(), closed = new Set(), hub = "";
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+const LAT = [78, -58];
+function place(a, w, h) {
+  return [(a.lon + 180) / 360 * w, (LAT[0] - a.lat) / (LAT[0] - LAT[1]) * h];
+}
+function draw() {
+  const w = canvas.clientWidth, h = Math.round(w * 0.5), dpr = devicePixelRatio || 1;
+  canvas.style.height = h + "px";
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = css("--line"); ctx.lineWidth = 0.5;
+  for (let lon = -150; lon < 180; lon += 30) line((lon + 180) / 360 * w, 0, (lon + 180) / 360 * w, h);
+  for (let lat = 60; lat > -58; lat -= 30) { const y = place({lon: 0, lat}, w, h)[1]; line(0, y, w, y); }
+  const colors = {on: css("--on"), off: css("--off"), closed: css("--closed"), hub: css("--hub")};
+  const kind = a => a.code === hub ? "hub" : closed.has(a.code) ? "closed" : reachable.has(a.code) ? "on" : "off";
+  for (const pass of ["off", "on", "closed", "hub"]) {
+    ctx.fillStyle = colors[pass];
+    const size = {off: 3, on: 2.4, closed: 7, hub: 10}[pass];
+    for (const a of airports) if (kind(a) === pass) {
+      const [x, y] = place(a, w, h);
+      ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+  }
+}
+function line(a, b, c, d) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+
+function nearest(e) {
+  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = null, d = 144;
+  for (const a of airports) {
+    const [ax, ay] = place(a, r.width, r.height), q = (ax - x) ** 2 + (ay - y) ** 2;
+    if (q < d) { d = q; best = a; }
+  }
+  return best && {a: best, x, y};
+}
+function fill(id, rows, label) {
+  $(id).replaceChildren(...rows.map(r => {
+    const tr = document.createElement("tr");
+    for (const v of [label(r), r[r.length - 1].toLocaleString()]) {
+      const td = document.createElement("td"); td.textContent = v; tr.append(td);
+    }
+    return tr;
+  }));
+}
+function log(text) {
+  const p = document.createElement("p"); p.textContent = text;
+  $("log").prepend(p); while ($("log").children.length > 4) $("log").lastChild.remove();
+}
+function apply(s) {
+  hub = s.hub; closed = new Set(s.closed);
+  for (const [code, w] of Object.entries(s.reachable_delta)) w > 0 ? reachable.add(code) : reachable.delete(code);
+  $("reach").textContent = s.reachable_count.toLocaleString();
+  $("routes").textContent = s.routes.toLocaleString();
+  if (s.maintain_ms !== null) $("ms").textContent = s.maintain_ms.toFixed(2);
+  fill("stranded", s.panels.stranded, r => r[0]);
+  fill("busiest", s.panels.busiest, r => `${r[0]}  ${r[1] ?? ""}`);
+  fill("airlines", s.panels.airlines, r => r[0]);
+  draw();
+}
+async function call(path) {
+  const r = await fetch(path, {method: "POST"}), body = await r.json();
+  if (!r.ok) { log(body.detail); return null; }
+  return body;
+}
+async function toggle(code) {
+  const s = await call(`/api/airports/${encodeURIComponent(code)}/toggle`);
+  if (!s) return;
+  apply(s);
+  const d = Object.entries(s.reachable_delta), lost = d.filter(x => x[1] < 0).map(x => x[0]);
+  const verb = closed.has(code) ? "Closed" : "Reopened", place = byCode[code]?.city ?? code;
+  const also = lost.filter(c => c !== code);
+  const note = closed.has(code)
+    ? (also.length ? `, cutting off ${also.length} more: ${also.slice(0, 12).join(", ")}${also.length > 12 ? "..." : ""}` : ", nothing else cut off")
+    : `, ${d.length} airports reachable again`;
+  log(`${verb} ${code} (${place})${note}. All four views updated in ${s.maintain_ms.toFixed(2)} ms.`);
+}
+canvas.addEventListener("click", e => { const n = nearest(e); if (n) toggle(n.a.code); });
+canvas.addEventListener("mousemove", e => {
+  const n = nearest(e), tip = $("tip");
+  tip.style.display = n ? "block" : "none";
+  if (n) { tip.textContent = `${n.a.code}  ${n.a.city}, ${n.a.country}`;
+    tip.style.left = Math.min(n.x + 12, canvas.clientWidth - 190) + "px"; tip.style.top = n.y + 12 + "px"; }
+});
+canvas.addEventListener("mouseleave", () => $("tip").style.display = "none");
+const typed = () => $("code").value.trim().toUpperCase();
+$("form").addEventListener("submit", e => { e.preventDefault(); if (typed()) toggle(typed()); });
+$("sethub").addEventListener("click", async () => {
+  if (!typed()) return;
+  const s = await call(`/api/hub/${encodeURIComponent(typed())}`);
+  if (s) { apply(s); log(`Hub is now ${s.hub}.`); }
+});
+$("check").addEventListener("click", async () => {
+  const s = await call("/api/recompute");
+  if (s) log(`Recomputed all four views from scratch in ${s.ms} ms: ${s.agree ? "same rows" : "MISMATCH"}.`);
+});
+addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+fetch("/api/network").then(r => r.json()).then(s => {
+  airports = s.airports; byCode = Object.fromEntries(airports.map(a => [a.code, a]));
+  reachable = new Set(s.reachable); apply(s);
+  log(`${airports.length.toLocaleString()} airports loaded. Hub: ${s.hub}.`);
+});
+</script>
+</body>
+</html>
