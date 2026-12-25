@@ -1,0 +1,36 @@
+{
+  "queries": 12000,
+  "transactions_per_query": 10,
+  "comparisons_with_duckdb": 132000,
+  "status": {
+    "ok": 12000
+  },
+  "features_in_passing_queries": {
+    "case": 1892,
+    "coalesce": 1837,
+    "correlated subquery": 2778,
+    "count distinct": 1487,
+    "derived table": 2875,
+    "distinct": 2647,
+    "except": 389,
+    "exists": 2051,
+    "full join": 2422,
+    "group by": 6187,
+    "having": 2535,
+    "in subquery": 988,
+    "intersect": 374,
+    "join": 5010,
+    "join residual": 3170,
+    "left join": 2434,
+    "min/max": 2429,
+    "not in subquery": 994,
+    "recursive": 1432,
+    "right join": 2450,
+    "scalar subquery": 2468,
+    "top-k": 2322,
+    "union": 373,
+    "union all": 381
+  },
+  "problems": [],
+  "seconds": 41.6
+}

@@ -1,0 +1,88 @@
+{
+  "limit_seeds": 1500,
+  "unmodified_engine_failures": 0,
+  "caught": 16,
+  "total": 16,
+  "mutants": {
+    "join_uses_new_state": {
+      "meaning": "both join terms see the new state, so dL x dR is counted twice",
+      "seeds_until_caught": 1,
+      "crashes_before": 0
+    },
+    "join_drops_cross_term": {
+      "meaning": "both join terms see the old state, so dL x dR is lost",
+      "seeds_until_caught": 1,
+      "crashes_before": 0
+    },
+    "null_keys_match": {
+      "meaning": "NULL = NULL matches in joins",
+      "seeds_until_caught": 1,
+      "crashes_before": 0
+    },
+    "distinct_emits_every_insert": {
+      "meaning": "DISTINCT emits a row again when a duplicate arrives",
+      "seeds_until_caught": 11,
+      "crashes_before": 0
+    },
+    "distinct_forgets_retraction": {
+      "meaning": "DISTINCT never removes a row",
+      "seeds_until_caught": 7,
+      "crashes_before": 0
+    },
+    "min_not_recomputed": {
+      "meaning": "MIN/MAX keep a deleted value",
+      "seeds_until_caught": 51,
+      "crashes_before": 0
+    },
+    "empty_group_kept": {
+      "meaning": "a group survives after its last row is deleted",
+      "seeds_until_caught": 36,
+      "crashes_before": 0
+    },
+    "sum_ignores_weight": {
+      "meaning": "SUM counts duplicate rows in one change only once",
+      "seeds_until_caught": 100,
+      "crashes_before": 0
+    },
+    "topk_no_refill": {
+      "meaning": "a deletion does not pull the next row into the top k",
+      "seeds_until_caught": 23,
+      "crashes_before": 0
+    },
+    "recursion_ignores_iterations": {
+      "meaning": "a join in a loop emits at the current iteration, not the later of the two",
+      "seeds_until_caught": 33,
+      "crashes_before": 0
+    },
+    "recursion_no_future_retraction": {
+      "meaning": "a change to a row's history does not correct later iterations",
+      "seeds_until_caught": 33,
+      "crashes_before": 0
+    },
+    "anti_join_ignores_residual": {
+      "meaning": "EXISTS and outer joins drop non-equality conditions",
+      "seeds_until_caught": 121,
+      "crashes_before": 0
+    },
+    "not_in_ignores_nulls": {
+      "meaning": "NOT IN treats NULL like an ordinary value",
+      "seeds_until_caught": 100,
+      "crashes_before": 0
+    },
+    "count_bug": {
+      "meaning": "correlated COUNT over no rows gives NULL instead of 0",
+      "seeds_until_caught": 343,
+      "crashes_before": 0
+    },
+    "where_pushed_below_full_join": {
+      "meaning": "WHERE is applied before a RIGHT or FULL join",
+      "seeds_until_caught": 70,
+      "crashes_before": 0
+    },
+    "shared_state_loaded_twice": {
+      "meaning": "new join operators start empty instead of loaded with existing rows",
+      "seeds_until_caught": 10,
+      "crashes_before": 0
+    }
+  }
+}

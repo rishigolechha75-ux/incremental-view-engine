@@ -1,0 +1,709 @@
+{
+  "environment": {
+    "machine": "Darwin arm64",
+    "python": "3.12.14",
+    "duckdb": "2.0.1"
+  },
+  "scale_factor": 0.01,
+  "table_rows": {
+    "region": 5,
+    "nation": 25,
+    "supplier": 100,
+    "customer": 1500,
+    "part": 2000,
+    "partsupp": 8000,
+    "orders": 15000,
+    "lineitem": 60175
+  },
+  "transactions_per_batch_size": {
+    "1": 30,
+    "10": 20,
+    "100": 8,
+    "1000": 3,
+    "10000": 1
+  },
+  "median_changed_rows": {
+    "1": 10,
+    "10": 101,
+    "100": 1021,
+    "1000": 10255,
+    "10000": 102714
+  },
+  "geomean_speedup_vs_duckdb_1_thread": {
+    "1": 170.71,
+    "10": 33.2,
+    "100": 4.46,
+    "1000": 0.47,
+    "10000": 0.06
+  },
+  "queries_faster_than_duckdb_1_thread": {
+    "1": 22,
+    "10": 22,
+    "100": 21,
+    "1000": 3,
+    "10000": 0
+  },
+  "all_correct": false,
+  "queries": {
+    "1": {
+      "create_ms": 75.81,
+      "changes_to": "orders, lineitem",
+      "state_rows": 4,
+      "result_rows": 4,
+      "maintain_ms": {
+        "1": 0.0082,
+        "10": 0.0494,
+        "100": 0.4066,
+        "1000": 3.9778,
+        "10000": 25.695
+      },
+      "max_ms": {
+        "1": 0.0175,
+        "10": 0.0594,
+        "100": 1.6052,
+        "1000": 5.291,
+        "10000": 25.695
+      },
+      "duckdb_1_thread_ms": 1.242,
+      "duckdb_all_threads_ms": 1.2676,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 151.46,
+        "10": 25.14,
+        "100": 3.05,
+        "1000": 0.31,
+        "10000": 0.05
+      }
+    },
+    "2": {
+      "create_ms": 9.9,
+      "changes_to": "partsupp",
+      "state_rows": 31931,
+      "result_rows": 4,
+      "maintain_ms": {
+        "1": 0.0115,
+        "10": 0.0589,
+        "100": 0.4292,
+        "1000": 4.5769,
+        "10000": 6.6604
+      },
+      "max_ms": {
+        "1": 0.0316,
+        "10": 0.0718,
+        "100": 0.7457,
+        "1000": 4.6596,
+        "10000": 6.6604
+      },
+      "duckdb_1_thread_ms": 1.1956,
+      "duckdb_all_threads_ms": 1.3499,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 103.97,
+        "10": 20.3,
+        "100": 2.79,
+        "1000": 0.26,
+        "10000": 0.18
+      }
+    },
+    "3": {
+      "create_ms": 27.83,
+      "changes_to": "orders, lineitem",
+      "state_rows": 42055,
+      "result_rows": 10,
+      "maintain_ms": {
+        "1": 0.0049,
+        "10": 0.0213,
+        "100": 0.1814,
+        "1000": 2.1644,
+        "10000": 24.4863
+      },
+      "max_ms": {
+        "1": 0.0205,
+        "10": 0.0283,
+        "100": 1.4513,
+        "1000": 3.03,
+        "10000": 24.4863
+      },
+      "duckdb_1_thread_ms": 0.6017,
+      "duckdb_all_threads_ms": 0.9454,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 122.8,
+        "10": 28.25,
+        "100": 3.32,
+        "1000": 0.28,
+        "10000": 0.02
+      }
+    },
+    "4": {
+      "create_ms": 19.14,
+      "changes_to": "orders, lineitem",
+      "state_rows": 28455,
+      "result_rows": 5,
+      "maintain_ms": {
+        "1": 0.0034,
+        "10": 0.0158,
+        "100": 0.1343,
+        "1000": 1.5655,
+        "10000": 20.3791
+      },
+      "max_ms": {
+        "1": 0.012,
+        "10": 0.0217,
+        "100": 1.4595,
+        "1000": 2.6667,
+        "10000": 20.3791
+      },
+      "duckdb_1_thread_ms": 0.4905,
+      "duckdb_all_threads_ms": 0.7597,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 144.26,
+        "10": 31.04,
+        "100": 3.65,
+        "1000": 0.31,
+        "10000": 0.02
+      }
+    },
+    "5": {
+      "create_ms": 25.98,
+      "changes_to": "orders, lineitem",
+      "state_rows": 70635,
+      "result_rows": 5,
+      "maintain_ms": {
+        "1": 0.0052,
+        "10": 0.0257,
+        "100": 0.2081,
+        "1000": 2.3844,
+        "10000": 26.2573
+      },
+      "max_ms": {
+        "1": 0.0137,
+        "10": 0.0349,
+        "100": 1.3482,
+        "1000": 3.2516,
+        "10000": 26.2573
+      },
+      "duckdb_1_thread_ms": 0.9359,
+      "duckdb_all_threads_ms": 1.2799,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 179.98,
+        "10": 36.42,
+        "100": 4.5,
+        "1000": 0.39,
+        "10000": 0.04
+      }
+    },
+    "6": {
+      "create_ms": 6.06,
+      "changes_to": "orders, lineitem",
+      "state_rows": 1,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.0017,
+        "10": 0.008,
+        "100": 0.0693,
+        "1000": 0.7203,
+        "10000": 6.1656
+      },
+      "max_ms": {
+        "1": 0.0055,
+        "10": 0.0102,
+        "100": 1.2297,
+        "1000": 0.7355,
+        "10000": 6.1656
+      },
+      "duckdb_1_thread_ms": 0.2243,
+      "duckdb_all_threads_ms": 0.3355,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 131.94,
+        "10": 28.04,
+        "100": 3.24,
+        "1000": 0.31,
+        "10000": 0.04
+      }
+    },
+    "7": {
+      "create_ms": 37.71,
+      "changes_to": "orders, lineitem",
+      "state_rows": 77952,
+      "result_rows": 4,
+      "maintain_ms": {
+        "1": 0.0073,
+        "10": 0.0418,
+        "100": 0.3199,
+        "1000": 3.2038,
+        "10000": 30.0371
+      },
+      "max_ms": {
+        "1": 0.0186,
+        "10": 0.0516,
+        "100": 1.6308,
+        "1000": 4.6849,
+        "10000": 30.0371
+      },
+      "duckdb_1_thread_ms": 1.0314,
+      "duckdb_all_threads_ms": 1.4603,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 141.29,
+        "10": 24.67,
+        "100": 3.22,
+        "1000": 0.32,
+        "10000": 0.03
+      }
+    },
+    "8": {
+      "create_ms": 27.04,
+      "changes_to": "orders, lineitem",
+      "state_rows": 68719,
+      "result_rows": 2,
+      "maintain_ms": {
+        "1": 0.006,
+        "10": 0.0284,
+        "100": 0.2027,
+        "1000": 2.2855,
+        "10000": 26.6748
+      },
+      "max_ms": {
+        "1": 0.0174,
+        "10": 0.0584,
+        "100": 1.7408,
+        "1000": 3.7033,
+        "10000": 26.6748
+      },
+      "duckdb_1_thread_ms": 1.1803,
+      "duckdb_all_threads_ms": 1.5362,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 196.72,
+        "10": 41.56,
+        "100": 5.82,
+        "1000": 0.52,
+        "10000": 0.04
+      }
+    },
+    "9": {
+      "create_ms": 47.51,
+      "changes_to": "orders, lineitem",
+      "state_rows": 154899,
+      "result_rows": 123,
+      "maintain_ms": {
+        "1": 0.0137,
+        "10": 0.074,
+        "100": 0.5666,
+        "1000": 5.6265,
+        "10000": 52.5386
+      },
+      "max_ms": {
+        "1": 0.029,
+        "10": 0.089,
+        "100": 2.7389,
+        "1000": 8.2645,
+        "10000": 52.5386
+      },
+      "duckdb_1_thread_ms": 1.3912,
+      "duckdb_all_threads_ms": 1.7267,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 101.55,
+        "10": 18.8,
+        "100": 2.46,
+        "1000": 0.25,
+        "10000": 0.03
+      }
+    },
+    "10": {
+      "create_ms": 22.37,
+      "changes_to": "orders, lineitem",
+      "state_rows": 20075,
+      "result_rows": 20,
+      "maintain_ms": {
+        "1": 0.0035,
+        "10": 0.0149,
+        "100": 0.1414,
+        "1000": 1.6191,
+        "10000": 19.0899
+      },
+      "max_ms": {
+        "1": 0.0279,
+        "10": 0.0346,
+        "100": 1.1073,
+        "1000": 2.446,
+        "10000": 19.0899
+      },
+      "duckdb_1_thread_ms": 0.9973,
+      "duckdb_all_threads_ms": 1.4905,
+      "correct_after_updates": false,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 284.94,
+        "10": 66.93,
+        "100": 7.05,
+        "1000": 0.62,
+        "10000": 0.05
+      }
+    },
+    "11": {
+      "create_ms": 5.98,
+      "changes_to": "partsupp",
+      "state_rows": 16861,
+      "result_rows": 349,
+      "maintain_ms": {
+        "1": 0.0065,
+        "10": 0.1037,
+        "100": 0.4096,
+        "1000": 3.9725,
+        "10000": 6.0513
+      },
+      "max_ms": {
+        "1": 0.1,
+        "10": 0.1128,
+        "100": 0.429,
+        "1000": 4.0812,
+        "10000": 6.0513
+      },
+      "duckdb_1_thread_ms": 0.7482,
+      "duckdb_all_threads_ms": 1.0135,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 115.11,
+        "10": 7.22,
+        "100": 1.83,
+        "1000": 0.19,
+        "10000": 0.12
+      }
+    },
+    "12": {
+      "create_ms": 17.86,
+      "changes_to": "orders, lineitem",
+      "state_rows": 15321,
+      "result_rows": 2,
+      "maintain_ms": {
+        "1": 0.0025,
+        "10": 0.0119,
+        "100": 0.1037,
+        "1000": 1.2523,
+        "10000": 16.9283
+      },
+      "max_ms": {
+        "1": 0.0076,
+        "10": 0.015,
+        "100": 1.1761,
+        "1000": 2.2728,
+        "10000": 16.9283
+      },
+      "duckdb_1_thread_ms": 0.6573,
+      "duckdb_all_threads_ms": 0.9356,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 262.92,
+        "10": 55.24,
+        "100": 6.34,
+        "1000": 0.52,
+        "10000": 0.04
+      }
+    },
+    "13": {
+      "create_ms": 17.76,
+      "changes_to": "orders, lineitem",
+      "state_rows": 22479,
+      "result_rows": 22,
+      "maintain_ms": {
+        "1": 0.008,
+        "10": 0.0323,
+        "100": 0.2424,
+        "1000": 2.0922,
+        "10000": 19.4062
+      },
+      "max_ms": {
+        "1": 0.0217,
+        "10": 0.038,
+        "100": 1.3789,
+        "1000": 3.1871,
+        "10000": 19.4062
+      },
+      "duckdb_1_thread_ms": 1.0613,
+      "duckdb_all_threads_ms": 1.2787,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 132.66,
+        "10": 32.86,
+        "100": 4.38,
+        "1000": 0.51,
+        "10000": 0.05
+      }
+    },
+    "14": {
+      "create_ms": 8.19,
+      "changes_to": "orders, lineitem",
+      "state_rows": 2037,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.0017,
+        "10": 0.0096,
+        "100": 0.068,
+        "1000": 0.6334,
+        "10000": 6.2822
+      },
+      "max_ms": {
+        "1": 0.0066,
+        "10": 0.0195,
+        "100": 0.0708,
+        "1000": 0.6861,
+        "10000": 6.2822
+      },
+      "duckdb_1_thread_ms": 0.4202,
+      "duckdb_all_threads_ms": 0.5395,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 247.18,
+        "10": 43.77,
+        "100": 6.18,
+        "1000": 0.66,
+        "10000": 0.07
+      }
+    },
+    "15": {
+      "create_ms": 7.24,
+      "changes_to": "orders, lineitem",
+      "state_rows": 322,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.0019,
+        "10": 0.0138,
+        "100": 0.0955,
+        "1000": 0.6714,
+        "10000": 5.6875
+      },
+      "max_ms": {
+        "1": 0.0206,
+        "10": 0.0249,
+        "100": 0.9672,
+        "1000": 0.706,
+        "10000": 5.6875
+      },
+      "duckdb_1_thread_ms": 0.5163,
+      "duckdb_all_threads_ms": 0.6575,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 271.74,
+        "10": 37.41,
+        "100": 5.41,
+        "1000": 0.77,
+        "10000": 0.09
+      }
+    },
+    "16": {
+      "create_ms": 4.64,
+      "changes_to": "partsupp",
+      "state_rows": 10983,
+      "result_rows": 296,
+      "maintain_ms": {
+        "1": 0.002,
+        "10": 0.0064,
+        "100": 0.048,
+        "1000": 0.47,
+        "10000": 0.7577
+      },
+      "max_ms": {
+        "1": 0.0085,
+        "10": 0.0067,
+        "100": 0.0501,
+        "1000": 0.4778,
+        "10000": 0.7577
+      },
+      "duckdb_1_thread_ms": 0.7351,
+      "duckdb_all_threads_ms": 1.7048,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 367.55,
+        "10": 114.86,
+        "100": 15.31,
+        "1000": 1.56,
+        "10000": 0.97
+      }
+    },
+    "17": {
+      "create_ms": 16.22,
+      "changes_to": "orders, lineitem",
+      "state_rows": 11586,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.0135,
+        "10": 0.0873,
+        "100": 0.546,
+        "1000": 2.5676,
+        "10000": 16.8027
+      },
+      "max_ms": {
+        "1": 0.0305,
+        "10": 1.0764,
+        "100": 0.6933,
+        "1000": 2.702,
+        "10000": 16.8027
+      },
+      "duckdb_1_thread_ms": 0.532,
+      "duckdb_all_threads_ms": 0.8012,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 39.41,
+        "10": 6.09,
+        "100": 0.97,
+        "1000": 0.21,
+        "10000": 0.03
+      }
+    },
+    "18": {
+      "create_ms": 52.59,
+      "changes_to": "orders, lineitem",
+      "state_rows": 166304,
+      "result_rows": 0,
+      "maintain_ms": {
+        "1": 0.0086,
+        "10": 0.0518,
+        "100": 0.4373,
+        "1000": 4.743,
+        "10000": 50.828
+      },
+      "max_ms": {
+        "1": 0.0212,
+        "10": 0.0874,
+        "100": 1.665,
+        "1000": 5.6378,
+        "10000": 50.828
+      },
+      "duckdb_1_thread_ms": 0.8944,
+      "duckdb_all_threads_ms": 1.329,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 104.0,
+        "10": 17.27,
+        "100": 2.05,
+        "1000": 0.19,
+        "10000": 0.02
+      }
+    },
+    "19": {
+      "create_ms": 9.75,
+      "changes_to": "orders, lineitem",
+      "state_rows": 2075,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.002,
+        "10": 0.0104,
+        "100": 0.0839,
+        "1000": 0.7457,
+        "10000": 7.0073
+      },
+      "max_ms": {
+        "1": 0.0093,
+        "10": 0.0126,
+        "100": 0.0882,
+        "1000": 0.7771,
+        "10000": 7.0073
+      },
+      "duckdb_1_thread_ms": 1.1885,
+      "duckdb_all_threads_ms": 1.3941,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 594.25,
+        "10": 114.28,
+        "100": 14.17,
+        "1000": 1.59,
+        "10000": 0.17
+      }
+    },
+    "20": {
+      "create_ms": 14.04,
+      "changes_to": "orders, lineitem",
+      "state_rows": 17470,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.0051,
+        "10": 0.0286,
+        "100": 0.1972,
+        "1000": 1.3127,
+        "10000": 11.4495
+      },
+      "max_ms": {
+        "1": 0.0149,
+        "10": 0.0384,
+        "100": 1.0715,
+        "1000": 1.4096,
+        "10000": 11.4495
+      },
+      "duckdb_1_thread_ms": 1.0519,
+      "duckdb_all_threads_ms": 1.6485,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 206.25,
+        "10": 36.78,
+        "100": 5.33,
+        "1000": 0.8,
+        "10000": 0.09
+      }
+    },
+    "21": {
+      "create_ms": 59.29,
+      "changes_to": "orders, lineitem",
+      "state_rows": 149749,
+      "result_rows": 1,
+      "maintain_ms": {
+        "1": 0.0085,
+        "10": 0.0436,
+        "100": 0.385,
+        "1000": 4.4921,
+        "10000": 47.145
+      },
+      "max_ms": {
+        "1": 0.0484,
+        "10": 0.1061,
+        "100": 1.551,
+        "1000": 5.2244,
+        "10000": 47.145
+      },
+      "duckdb_1_thread_ms": 1.1985,
+      "duckdb_all_threads_ms": 1.5543,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 141.0,
+        "10": 27.49,
+        "100": 3.11,
+        "1000": 0.27,
+        "10000": 0.03
+      }
+    },
+    "22": {
+      "create_ms": 4.14,
+      "changes_to": "orders, lineitem",
+      "state_rows": 4051,
+      "result_rows": 0,
+      "maintain_ms": {
+        "1": 0.0023,
+        "10": 0.0048,
+        "100": 0.0238,
+        "1000": 0.166,
+        "10000": 1.2403
+      },
+      "max_ms": {
+        "1": 0.0071,
+        "10": 0.0092,
+        "100": 0.0257,
+        "1000": 0.179,
+        "10000": 1.2403
+      },
+      "duckdb_1_thread_ms": 0.7917,
+      "duckdb_all_threads_ms": 1.1215,
+      "correct_after_updates": true,
+      "speedup_vs_duckdb_1_thread": {
+        "1": 344.22,
+        "10": 164.94,
+        "100": 33.26,
+        "1000": 4.77,
+        "10000": 0.64
+      }
+    }
+  }
+}

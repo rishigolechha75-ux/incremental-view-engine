@@ -211,6 +211,12 @@ class QueryGenerator:
         if fn == "AVG":
             return f"AVG({numeric})", "float"
         extra = f" FILTER (WHERE {self.predicate(scope, 2)})" if self.chance(0.2) else ""
+        if kind == "dec":
+            # DuckDB types SUM as DECIMAL(38, s). Merging that with a column of
+            # larger scale would exceed 38 digits, so it rounds the values. The
+            # engine has no digit limit and does not round; the cast avoids
+            # comparing the two rules.
+            return f"CAST(SUM({numeric}){extra} AS DECIMAL(18,2))", kind
         return f"SUM({numeric}){extra}", kind
 
     def select(self, depth: int, limited: bool = False, arity=None) -> tuple[str, list[str]]:

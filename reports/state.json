@@ -1,0 +1,22 @@
+{
+  "environment": {
+    "machine": "Darwin arm64",
+    "python": "3.12.14",
+    "duckdb": "2.0.1"
+  },
+  "sharing": {
+    "scale_factor": 0.02,
+    "base_rows": 173745,
+    "operators_separate": 277,
+    "operators_shared": 254,
+    "state_rows_separate": 2062407,
+    "state_rows_shared": 2062407
+  },
+  "float_sum": {
+    "changes": 200000,
+    "rows_left": 238,
+    "true_sum": 323598611.06416583,
+    "engine_error": 0.0,
+    "running_float_total_error": 2.86102294921875e-06
+  }
+}

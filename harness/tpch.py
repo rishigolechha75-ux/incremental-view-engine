@@ -83,6 +83,7 @@ class Workload:
         self.customers = [r[0] for r in con.execute("SELECT c_custkey FROM customer").fetchall()]
         self.position = 0
         self.rng.shuffle(self.keys)
+        self.supplies = fetch(con, "partsupp")
 
     def batch(self, orders: int) -> dict[str, dict]:
         """Delta that replaces ``orders`` orders, as ``{table: {row: weight}}``."""
@@ -103,6 +104,21 @@ class Workload:
             self.keys[self.position] = key
             self.position = (self.position + 1) % len(self.keys)
         return out
+
+    def supply_batch(self, updates: int) -> dict[str, dict]:
+        """Delta that changes quantity and cost of ``updates`` partsupp rows.
+
+        For the queries that read neither orders nor lineitem.
+        """
+        change: dict[tuple, int] = {}
+        for i in self.rng.sample(range(len(self.supplies)), min(updates, len(self.supplies))):
+            old = self.supplies[i]
+            cost = max(100, old[3] + self.rng.randint(-5000, 5000))
+            new = (*old[:2], self.rng.randint(1, 9999), cost, *old[4:])
+            if new != old:
+                self.supplies[i] = new
+                change[old], change[new] = -1, 1
+        return {"partsupp": change}
 
 
 def apply_to_duckdb(con, delta: dict[str, dict]) -> None:

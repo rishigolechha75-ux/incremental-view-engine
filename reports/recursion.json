@@ -1,0 +1,61 @@
+{
+  "environment": {
+    "machine": "Darwin arm64",
+    "python": "3.12.14",
+    "duckdb": "2.0.1"
+  },
+  "source": "OpenFlights routes (ODbL 1.0)",
+  "world_random_airports": {
+    "edges": 37041,
+    "view_rows": 3210,
+    "state_rows": 46212,
+    "closures": 150,
+    "median_routes_removed": 8.0,
+    "max_rows_lost": 25,
+    "create_ms": 15.71,
+    "close_ms_median": 0.0246,
+    "close_ms_max": 0.371,
+    "reopen_ms_median": 0.0234,
+    "duckdb_recompute_ms_median": 1.8349,
+    "speedup_close_vs_duckdb": 74.6,
+    "engine_mismatches_with_duckdb": 0,
+    "counting_maintainer": {
+      "closures_with_wrong_answer": 5,
+      "stale_rows_total": 27
+    }
+  },
+  "world_50_busiest_airports": {
+    "edges": 37041,
+    "view_rows": 3210,
+    "state_rows": 46212,
+    "closures": 50,
+    "median_routes_removed": 293.5,
+    "max_rows_lost": 19,
+    "create_ms": 14.91,
+    "close_ms_median": 0.2094,
+    "close_ms_max": 0.886,
+    "reopen_ms_median": 0.1881,
+    "duckdb_recompute_ms_median": 1.8845,
+    "speedup_close_vs_duckdb": 9.0,
+    "engine_mismatches_with_duckdb": 0,
+    "counting_maintainer": {
+      "closures_with_wrong_answer": 6,
+      "stale_rows_total": 21
+    }
+  },
+  "india_all_pairs": {
+    "edges": 381,
+    "view_rows": 5041,
+    "state_rows": 14323,
+    "closures": 71,
+    "median_routes_removed": 6,
+    "max_rows_lost": 1071,
+    "create_ms": 7.78,
+    "close_ms_median": 0.3831,
+    "close_ms_max": 3.589,
+    "reopen_ms_median": 0.3122,
+    "duckdb_recompute_ms_median": 1.2208,
+    "speedup_close_vs_duckdb": 3.2,
+    "engine_mismatches_with_duckdb": 0
+  }
+}
